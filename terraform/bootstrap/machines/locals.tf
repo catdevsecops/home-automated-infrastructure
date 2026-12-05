@@ -1,5 +1,6 @@
 locals {
-  schematic_id = data.terraform_remote_state.cluster.outputs.schematic_id
+  schematic_id       = data.terraform_remote_state.cluster.outputs.schematic_id
+  schematic_id_amd64 = data.terraform_remote_state.cluster.outputs.amd64_schematic_id
 
   machinename_workers_patch = { for w, ip in var.worker_nodes : w => yamlencode({
     apiVersion = "v1alpha1"
@@ -9,7 +10,7 @@ locals {
     })
   }
 
-  machinename_workers_kubelet_patch = { for cp, ip in var.worker_nodes : cp =>
+  machinename_workers_kubelet_patch = { for w, v in var.worker_nodes : w =>
     yamlencode({
       machine = {
         kubelet = {
@@ -48,7 +49,7 @@ locals {
           extraArgs = {
             rotate-server-certificates = true
             address : "0.0.0.0"
-            node-ip : ip
+            node-ip : v.ip
           }
         }
       }
@@ -96,29 +97,61 @@ locals {
       }
     })
   }
-  general_patch = yamlencode({
+  general_patch_base = {
     cluster = {
-      proxy = { extraArgs = { "metrics-bind-address" = "0.0.0.0:10249"
-        }
-      }
+      proxy = { extraArgs = { "metrics-bind-address" = "0.0.0.0:10249" } }
     }
     machine = {
       features = {
         kubePrism = {
           enabled = true
-          port : 7445
+          port    = 7445
         }
-      }
-      install = {
-        image = "factory.talos.dev/nocloud-installer/${local.schematic_id}:${var.talos_version}"
-        disk  = "/dev/mmcblk0"
       }
       network = {
         interfaces = [{
-          interface = "eth0"
-          dhcp      = true
+          dhcp = true
         }]
       }
     }
-  })
+  }
+
+  general_patch_arch = {
+    "arm64" = {
+      install = {
+        image = "factory.talos.dev/nocloud-installer/${local.schematic_id}:${var.talos_version}",
+        disk  = "/dev/mmcblk0"
+      }
+      interface = "eth0"
+    }
+    "amd64" = {
+      install = {
+        image = "factory.talos.dev/nocloud-installer/${local.schematic_id_amd64}:${var.talos_version}",
+        disk  = "/dev/nvme0n1"
+      }
+      interface = "enp0s31f6"
+    }
+  }
+
+  general_patch = {
+    for arch, config in local.general_patch_arch :
+    arch => yamlencode(merge(
+      local.general_patch_base,
+      {
+        machine = merge(
+          local.general_patch_base.machine,
+          {
+            install = config.install
+            network = {
+              interfaces = [{
+                interface = config.interface
+                dhcp      = true
+              }]
+            }
+          }
+        )
+      }
+    ))
+  }
+
 }

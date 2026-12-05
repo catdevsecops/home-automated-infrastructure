@@ -21,14 +21,25 @@ jobs:
           aws-region: us-east-2
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           role-session-name: release-session
-      - name: Get Output
+      - name: Get Output (raspberry)
         run: |
           terraform init
           echo "$(terraform output -raw disk_image_url)"
           wget -c  $(terraform output -raw disk_image_url)
         working-directory: ./terraform/bootstrap/cluster
-      - name: Upload Asset
+      - name: Upload Asset (raspberry)
         uses: softprops/action-gh-release@v3
         with:
           working_directory: ./terraform/bootstrap/cluster
           files: metal-arm64.raw.xz
+      - name: Get Output (amd64)
+        run: |
+          terraform init
+          echo "$(terraform output -raw amd64_disk_image_url)"
+          wget -c  $(terraform output -raw amd64_disk_image_url)
+        working-directory: ./terraform/bootstrap/cluster
+      - name: Upload Asset (raspberry)
+        uses: softprops/action-gh-release@v3
+        with:
+          working_directory: ./terraform/bootstrap/cluster
+          files: metal-amd64.raw.zst
