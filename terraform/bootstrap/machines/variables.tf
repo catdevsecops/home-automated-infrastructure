@@ -29,5 +29,16 @@ variable "controlplane_nodes" {
 
 variable "worker_nodes" {
   description = "Map of worker node name."
-  type        = map(string)
+  type = map(
+    object({
+      ip           = string
+      machine_type = string
+    })
+  )
+}
+
+variable "kubernetes_version" {
+  description = "Kubernetes version"
+  type        = string
+  default     = "1.35.2"
 }
