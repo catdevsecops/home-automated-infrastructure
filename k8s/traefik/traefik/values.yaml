@@ -57,6 +57,11 @@ traefik:
     accessMode: ReadWriteOnce
     size: 128Mi
     path: /data
+  tolerations:
+    - key: worker
+      operator: Equal
+      value: light
+      effect: NoSchedule
   additionalArguments:
     - "--certificatesresolvers.cloudflare.acme.dnschallenge.provider=cloudflare"
     - "--certificatesresolvers.cloudflare.acme.email=clayton@xdevel.com.br"
