@@ -12,7 +12,7 @@ locals {
 
   machinename_workers_kubelet_patch = { for w, v in var.worker_nodes : w =>
     yamlencode({
-      machine = {
+      machine = merge({
         kubelet = {
           extraMounts = [
             {
@@ -52,7 +52,11 @@ locals {
             node-ip : v.ip
           }
         }
-      }
+        }, v.machine_type == "arm64" ? {
+        nodeTaints = {
+          worker = "light:NoSchedule"
+        }
+      } : {})
     })
   }
 
