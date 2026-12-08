@@ -1,7 +1,7 @@
 home-assistant:
   image:
     tag: 2026.11.0
-  replicaCount: 1
+  replicaCount: 0
   service:
     port: 8123
   controller:
