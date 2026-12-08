@@ -28,8 +28,8 @@ locals {
               options = ["bind", "rw", "rshared"]
             },
             {
-              destination = "/var/lib/postgres-data"
-              source : "/var/mnt/postgres-data"
+              destination = "/var/lib/hermes-data"
+              source : "/var/mnt/hermes-data"
               type    = "bind"
               options = ["bind", "rw", "rshared"]
             },
