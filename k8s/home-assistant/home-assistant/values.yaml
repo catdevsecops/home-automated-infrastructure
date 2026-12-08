@@ -1,7 +1,7 @@
 home-assistant:
   image:
     tag: 2026.11.0
-  replicaCount: 0
+  replicaCount: 1
   service:
     port: 8123
   controller:
@@ -13,6 +13,7 @@ home-assistant:
     storageClass: "local-storage"
     accessMode: ReadWriteOnce
     size: 2Gi
+    existingVolume: home-assistant-pv
   additionalPorts:
     - name: dlna
       containerPort: 5555
@@ -25,7 +26,6 @@ home-assistant:
       protocol: TCP
   serviceMonitor:
     enabled: true
-    namespace: prometheus
     scrapeInterval: 30s
     labels:
       release: prometheus

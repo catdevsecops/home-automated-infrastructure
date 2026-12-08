@@ -7,7 +7,7 @@ spec:
   entryPoints:
     - web
   routes:
-  - match: Host(`ha.cavaleiro.in`)
+  - match: Host(`ha.cavaleiro.in`) || Host(`home.cavaleiro.in`)
     kind: Rule
     middlewares:
       - name: redirect-https # Aplica o redirecionamento aqui
@@ -24,7 +24,7 @@ spec:
   entryPoints:
     - websecure
   routes:
-  - match: Host(`ha.cavaleiro.in`)
+  - match: Host(`ha.cavaleiro.in`) || Host(`home.cavaleiro.in`)
     kind: Rule
     services:
     - name: home-assistant-home-assistant
