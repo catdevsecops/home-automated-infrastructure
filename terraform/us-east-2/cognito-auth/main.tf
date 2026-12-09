@@ -31,7 +31,7 @@ resource "cloudflare_dns_record" "root_domain_dummy_a" {
   name    = var.root_domain
   type    = "A"
   content = "192.0.2.1" # TEST-NET-1 (RFC 5737); never meant to be reachable.
-  ttl     = 300
+  ttl     = 1           # Required by Cloudflare when proxied = true (TTL is auto-managed).
   proxied = true
 }
 
