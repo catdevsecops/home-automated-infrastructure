@@ -33,6 +33,20 @@ provider "aws" {
   }
 }
 
+# The Cloudflare token (/k8s/traefik) lives in us-east-2, where the rest of
+# the infrastructure's SSM parameters live.
+provider "aws" {
+  alias  = "us_east_2"
+  region = "us-east-2"
+  default_tags {
+    tags = {
+      Environment = "Production"
+      ManagedBy   = "terraform"
+      Project     = "home-automated-infrastructure"
+    }
+  }
+}
+
 provider "cloudflare" {
   api_token = jsondecode(data.aws_ssm_parameter.cloudflare_token.value).token
 }
