@@ -30,6 +30,9 @@ resource "kubernetes_manifest" "argocd_applicationset" {
             repoURL        = "git@github.com:catdevsecops/home-automated-infrastructure.git"
             targetRevision = "HEAD"
             path           = "{{path}}"
+            helm = {
+              skipSchemaValidation = true
+            }
           }
           destination = {
             server    = "https://kubernetes.default.svc"
