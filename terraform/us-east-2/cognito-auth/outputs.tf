@@ -1,0 +1,20 @@
+output "oidc_issuer" {
+  description = "OIDC issuer URL que o Hermes (ou outro app) deve usar como HERMES_DASHBOARD_OIDC_ISSUER"
+  value       = "https://cognito-idp.${data.aws_region.current.region}.amazonaws.com/${aws_cognito_user_pool.corp_auth.id}"
+}
+
+output "hosted_ui_domain" {
+  description = "Domínio do Cognito Hosted UI"
+  value       = "https://${var.auth_domain}"
+}
+
+output "hermes_client_id" {
+  description = "Client ID do App Client criado para o Hermes"
+  value       = aws_cognito_user_pool_client.hermes.id
+}
+
+output "hermes_client_secret" {
+  description = "Client secret do App Client criado para o Hermes"
+  value       = aws_cognito_user_pool_client.hermes.client_secret
+  sensitive   = true
+}
