@@ -20,10 +20,27 @@ resource "aws_cognito_user_pool" "corp_auth" {
   }
 }
 
+# Cognito validates, only at domain-creation time, that the custom domain's
+# parent zone has a resolvable A record - it refuses apex zones with no A
+# record at all, even though the actual traffic goes through the CNAME
+# below, not this one. Safe to remove after aws_cognito_user_pool_domain
+# below is created successfully; left in place so a future recreate of the
+# domain (e.g. tainted resource) doesn't hit the same validation error.
+resource "cloudflare_dns_record" "root_domain_dummy_a" {
+  zone_id = data.cloudflare_zone.cavaleiro.id
+  name    = var.root_domain
+  type    = "A"
+  content = "192.0.2.1" # TEST-NET-1 (RFC 5737); never meant to be reachable.
+  ttl     = 300
+  proxied = true
+}
+
 resource "aws_cognito_user_pool_domain" "corp_auth" {
   domain          = var.auth_domain
   user_pool_id    = aws_cognito_user_pool.corp_auth.id
   certificate_arn = data.terraform_remote_state.acm_cognito_auth.outputs.certificate_arn
+
+  depends_on = [cloudflare_dns_record.root_domain_dummy_a]
 }
 
 resource "cloudflare_dns_record" "auth_domain_cname" {
