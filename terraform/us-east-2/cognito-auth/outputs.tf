@@ -29,3 +29,14 @@ output "argocd_client_secret" {
   value       = aws_cognito_user_pool_client.argocd.client_secret
   sensitive   = true
 }
+
+output "grafana_client_id" {
+  description = "Client ID do App Client criado para o Grafana"
+  value       = aws_cognito_user_pool_client.grafana.id
+}
+
+output "grafana_client_secret" {
+  description = "Client secret do App Client criado para o Grafana"
+  value       = aws_cognito_user_pool_client.grafana.client_secret
+  sensitive   = true
+}

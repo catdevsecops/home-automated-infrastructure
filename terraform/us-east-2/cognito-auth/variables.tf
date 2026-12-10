@@ -39,3 +39,15 @@ variable "argocd_logout_urls" {
   type        = list(string)
   default     = ["https://argo.cavaleiro.in"]
 }
+
+variable "grafana_callback_urls" {
+  description = "Callback URLs do App Client do Grafana"
+  type        = list(string)
+  default     = ["https://grafana.cavaleiro.in/login/generic_oauth"]
+}
+
+variable "grafana_logout_urls" {
+  description = "Logout URLs do App Client do Grafana"
+  type        = list(string)
+  default     = ["https://grafana.cavaleiro.in"]
+}
