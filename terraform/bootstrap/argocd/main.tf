@@ -83,6 +83,19 @@ resource "helm_release" "this" {
             sshPrivateKey = aws_ssm_parameter.argocd_private_key.value
           }
         }
+        cm = {
+          url = "https://argo.cavaleiro.in"
+          "oidc.config" = yamlencode({
+            name            = "Google Workspace (Cognito)"
+            issuer          = "$argocd-oidc:oidc.issuer"
+            clientID        = "$argocd-oidc:oidc.clientID"
+            clientSecret    = "$argocd-oidc:oidc.clientSecret"
+            requestedScopes = ["openid", "email", "profile"]
+          })
+        }
+        rbac = {
+          "policy.default" = "role:admin"
+        }
       }
     })
   ])
