@@ -90,3 +90,18 @@ resource "aws_cognito_user_pool_client" "hermes" {
   allowed_oauth_flows                  = ["code"]
   allowed_oauth_scopes                 = ["openid", "email", "profile"]
 }
+
+resource "aws_cognito_user_pool_client" "argocd" {
+  name            = "argocd"
+  user_pool_id    = aws_cognito_user_pool.corp_auth.id
+  generate_secret = true
+
+  supported_identity_providers = [aws_cognito_identity_provider.google_workspace.provider_name]
+
+  callback_urls = var.argocd_callback_urls
+  logout_urls   = var.argocd_logout_urls
+
+  allowed_oauth_flows_user_pool_client = true
+  allowed_oauth_flows                  = ["code"]
+  allowed_oauth_scopes                 = ["openid", "email", "profile"]
+}

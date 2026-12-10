@@ -18,3 +18,14 @@ output "hermes_client_secret" {
   value       = aws_cognito_user_pool_client.hermes.client_secret
   sensitive   = true
 }
+
+output "argocd_client_id" {
+  description = "Client ID do App Client criado para o ArgoCD"
+  value       = aws_cognito_user_pool_client.argocd.id
+}
+
+output "argocd_client_secret" {
+  description = "Client secret do App Client criado para o ArgoCD"
+  value       = aws_cognito_user_pool_client.argocd.client_secret
+  sensitive   = true
+}

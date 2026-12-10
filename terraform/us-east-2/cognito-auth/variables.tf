@@ -27,3 +27,15 @@ variable "relying_party_logout_urls" {
   type        = list(string)
   default     = ["https://hermes.cavaleiro.in"]
 }
+
+variable "argocd_callback_urls" {
+  description = "Callback URLs do App Client do ArgoCD"
+  type        = list(string)
+  default     = ["https://argo.cavaleiro.in/auth/callback"]
+}
+
+variable "argocd_logout_urls" {
+  description = "Logout URLs do App Client do ArgoCD"
+  type        = list(string)
+  default     = ["https://argo.cavaleiro.in"]
+}
