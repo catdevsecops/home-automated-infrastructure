@@ -43,6 +43,10 @@ hermes-agent:
         remoteRef:
           key: /k8s/hermes
           property: oidc_client_secret
+      - secretKey: CLAUDE_CODE_OAUTH_TOKEN
+        remoteRef:
+          key: /k8s/hermes
+          property: claude_code_oauth_token
 
   dashboard:
     enabled: true
