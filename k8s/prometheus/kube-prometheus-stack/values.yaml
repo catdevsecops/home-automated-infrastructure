@@ -11,6 +11,39 @@ kube-prometheus-stack:
     enabled: false
   grafana:
     enabled: true
+    envValueFrom:
+      GF_AUTH_GENERIC_OAUTH_CLIENT_ID:
+        secretKeyRef:
+          name: grafana-oidc
+          key: clientId
+      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:
+        secretKeyRef:
+          name: grafana-oidc
+          key: clientSecret
+      GF_AUTH_GENERIC_OAUTH_AUTH_URL:
+        secretKeyRef:
+          name: grafana-oidc
+          key: authUrl
+      GF_AUTH_GENERIC_OAUTH_TOKEN_URL:
+        secretKeyRef:
+          name: grafana-oidc
+          key: tokenUrl
+      GF_AUTH_GENERIC_OAUTH_API_URL:
+        secretKeyRef:
+          name: grafana-oidc
+          key: apiUrl
+    grafana.ini:
+      server:
+        root_url: "https://grafana.cavaleiro.in"
+      auth:
+        disable_login_form: false
+      auth.generic_oauth:
+        enabled: true
+        name: "Google Workspace (Cognito)"
+        scopes: "openid email profile"
+        auto_assign_org_role: "Admin"
+        allow_sign_up: true
+        use_pkce: true
   kubernetesServiceMonitors:
     enabled: true
   kubeApiServer:
