@@ -1,0 +1,62 @@
+hermes-agent:
+  fullnameOverride: hermes
+
+  controller:
+    type: statefulset
+
+  config:
+    model:
+      provider: anthropic
+      default: claude-sonnet-4-6
+    terminal:
+      backend: local
+
+  persistence:
+    enabled: true
+    storageClass: "local-storage"
+    accessModes:
+      - ReadWriteOnce
+    size: 50Gi
+    mountPath: /opt/data
+
+  externalSecret:
+    enabled: true
+    secretStoreRef:
+      kind: ClusterSecretStore
+      name: aws-ssm-store
+    target:
+      name: hermes-secrets
+    data:
+      - secretKey: ANTHROPIC_API_KEY
+        remoteRef:
+          key: /k8s/hermes
+          property: anthropic_api_key
+      - secretKey: HERMES_DASHBOARD_OIDC_ISSUER
+        remoteRef:
+          key: /k8s/hermes
+          property: oidc_issuer
+      - secretKey: HERMES_DASHBOARD_OIDC_CLIENT_ID
+        remoteRef:
+          key: /k8s/hermes
+          property: oidc_client_id
+      - secretKey: HERMES_DASHBOARD_OIDC_CLIENT_SECRET
+        remoteRef:
+          key: /k8s/hermes
+          property: oidc_client_secret
+
+  dashboard:
+    enabled: true
+    publicUrl: "https://hermes.cavaleiro.in"
+    auth:
+      provider: external
+    trustedProxies:
+      - 10.244.0.0/16
+      - 10.10.0.0/16
+
+  service:
+    enabled: true
+    type: ClusterIP
+    port: 9119
+
+  ingress:
+    enabled: false
