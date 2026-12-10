@@ -19,6 +19,12 @@ hermes-agent:
     size: 50Gi
     mountPath: /opt/data
 
+  extraEnv:
+    - name: CLAUDE_SUBSCRIPTION_DIRECTSDK_CONFIG_DIR
+      value: /opt/data/claude-config
+    - name: CLAUDE_CONFIG_DIR
+      value: /opt/data/claude-config
+
   externalSecret:
     enabled: true
     secretStoreRef:
