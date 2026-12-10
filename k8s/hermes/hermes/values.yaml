@@ -53,6 +53,14 @@ hermes-agent:
         remoteRef:
           key: /k8s/hermes
           property: claude_code_oauth_token
+      - secretKey: GOOGLE_WORKSPACE_CLIENT_ID
+        remoteRef:
+          key: /k8s/hermes
+          property: google_workspace_client_id
+      - secretKey: GOOGLE_WORKSPACE_CLIENT_SECRET
+        remoteRef:
+          key: /k8s/hermes
+          property: google_workspace_client_secret
 
   dashboard:
     enabled: true
