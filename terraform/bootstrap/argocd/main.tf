@@ -86,8 +86,13 @@ resource "helm_release" "this" {
         cm = {
           url = "https://argo.cavaleiro.in"
           "oidc.config" = yamlencode({
-            name            = "Google Workspace (Cognito)"
-            issuer          = "$argocd-oidc:oidc.issuer"
+            name = "Google Workspace (Cognito)"
+            # Dex resolves "issuer" itself via HTTP GET to fetch
+            # .well-known/openid-configuration, so it can't go through the
+            # $secretName:key indirection (that substitution only applies to
+            # clientID/clientSecret). Not a secret anyway - read straight
+            # from the cognito-auth stack's remote state.
+            issuer          = data.terraform_remote_state.cognito_auth.outputs.oidc_issuer
             clientID        = "$argocd-oidc:oidc.clientID"
             clientSecret    = "$argocd-oidc:oidc.clientSecret"
             requestedScopes = ["openid", "email", "profile"]
