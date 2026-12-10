@@ -1,0 +1,29 @@
+variable "root_domain" {
+  description = "Zona Cloudflare onde o domínio de autenticação será criado"
+  type        = string
+  default     = "cavaleiro.in"
+}
+
+variable "auth_domain" {
+  description = "Domínio custom do Cognito Hosted UI (SAML/OIDC broker)"
+  type        = string
+  default     = "auth.cavaleiro.in"
+}
+
+variable "user_pool_name" {
+  description = "Nome do Cognito User Pool"
+  type        = string
+  default     = "skynet-corp-auth"
+}
+
+variable "relying_party_callback_urls" {
+  description = "Callback URLs das aplicações que vão autenticar via este User Pool (ex: Hermes dashboard)"
+  type        = list(string)
+  default     = ["https://hermes.cavaleiro.in/auth/callback"]
+}
+
+variable "relying_party_logout_urls" {
+  description = "Logout URLs das aplicações que vão autenticar via este User Pool"
+  type        = list(string)
+  default     = ["https://hermes.cavaleiro.in"]
+}
