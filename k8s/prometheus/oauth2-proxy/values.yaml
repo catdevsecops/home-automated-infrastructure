@@ -1,0 +1,27 @@
+oauth2-proxy:
+  fullnameOverride: prometheus-oauth2-proxy
+
+  config:
+    existingSecret: prometheus-oauth2-proxy
+
+  extraArgs:
+    provider: oidc
+    # Public, not a secret - derived from the Cognito user pool id (same
+    # value used as oidc_issuer for ArgoCD/Grafana).
+    oidc-issuer-url: https://cognito-idp.us-east-2.amazonaws.com/us-east-2_z3NbgStHJ
+    redirect-url: https://prom.cavaleiro.in/oauth2/callback
+    email-domain: "*"
+    cookie-secure: "true"
+    cookie-domain: .cavaleiro.in
+    whitelist-domain: .cavaleiro.in
+    reverse-proxy: "true"
+    upstream: static://202
+    skip-provider-button: "true"
+    set-xauthrequest: "true"
+
+  service:
+    type: ClusterIP
+    portNumber: 4180
+
+  ingress:
+    enabled: false
