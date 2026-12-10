@@ -40,3 +40,14 @@ output "grafana_client_secret" {
   value       = aws_cognito_user_pool_client.grafana.client_secret
   sensitive   = true
 }
+
+output "prometheus_client_id" {
+  description = "Client ID do App Client criado para o oauth2-proxy (Prometheus)"
+  value       = aws_cognito_user_pool_client.prometheus.id
+}
+
+output "prometheus_client_secret" {
+  description = "Client secret do App Client criado para o oauth2-proxy (Prometheus)"
+  value       = aws_cognito_user_pool_client.prometheus.client_secret
+  sensitive   = true
+}

@@ -51,3 +51,15 @@ variable "grafana_logout_urls" {
   type        = list(string)
   default     = ["https://grafana.cavaleiro.in"]
 }
+
+variable "prometheus_callback_urls" {
+  description = "Callback URLs do App Client do oauth2-proxy em frente ao Prometheus"
+  type        = list(string)
+  default     = ["https://prom.cavaleiro.in/oauth2/callback"]
+}
+
+variable "prometheus_logout_urls" {
+  description = "Logout URLs do App Client do oauth2-proxy em frente ao Prometheus"
+  type        = list(string)
+  default     = ["https://prom.cavaleiro.in"]
+}
