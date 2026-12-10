@@ -92,9 +92,14 @@ resource "helm_release" "this" {
             # $secretName:key indirection (that substitution only applies to
             # clientID/clientSecret). Not a secret anyway - read straight
             # from the cognito-auth stack's remote state.
-            issuer          = data.terraform_remote_state.cognito_auth.outputs.oidc_issuer
-            clientID        = "$argocd-oidc:oidc.clientID"
-            clientSecret    = "$argocd-oidc:oidc.clientSecret"
+            issuer = data.terraform_remote_state.cognito_auth.outputs.oidc_issuer
+            # Must reference "argocd-secret" by name - that's the actual
+            # Secret the substitution resolves against (merged into it by
+            # the ExternalSecret in terraform/us-east-2/ssm/argocd). A
+            # standalone secret like "argocd-oidc" is never consulted even
+            # if its keys match.
+            clientID        = "$argocd-secret:oidc.clientID"
+            clientSecret    = "$argocd-secret:oidc.clientSecret"
             requestedScopes = ["openid", "email", "profile"]
           })
         }
