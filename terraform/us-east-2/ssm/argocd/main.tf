@@ -19,6 +19,12 @@ resource "aws_ssm_parameter" "k8s_app_secret" {
   }
 }
 
+# The "$secretName:key" substitution ArgoCD performs on oidc.config fields
+# is only honored against its own "argocd-secret" (the one argo-helm itself
+# manages via configs.secret.extra) - a standalone secret with a matching
+# name/key is never consulted. Target must be "argocd-secret" with
+# creationPolicy Merge so this only adds keys without fighting Helm for
+# ownership of the resource.
 resource "kubernetes_manifest" "argocd_oidc_external_secret" {
   manifest = {
     apiVersion = "external-secrets.io/v1"
@@ -34,14 +40,10 @@ resource "kubernetes_manifest" "argocd_oidc_external_secret" {
         kind = "ClusterSecretStore"
       }
       target = {
-        name           = "argocd-oidc"
-        creationPolicy = "Owner"
+        name           = "argocd-secret"
+        creationPolicy = "Merge"
       }
       data = [
-        {
-          secretKey = "oidc.issuer"
-          remoteRef = { key = "/k8s/argocd", property = "oidc_issuer" }
-        },
         {
           secretKey = "oidc.clientID"
           remoteRef = { key = "/k8s/argocd", property = "oidc_client_id" }
