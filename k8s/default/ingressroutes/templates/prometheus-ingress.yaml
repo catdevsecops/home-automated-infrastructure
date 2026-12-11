@@ -32,7 +32,7 @@ spec:
     priority: 10
     services:
     - name: prometheus-oauth2-proxy
-      namespace: prometheus
+      namespace: traefik
       port: 4180
   - match: Host(`prom.cavaleiro.in`)
     kind: Rule

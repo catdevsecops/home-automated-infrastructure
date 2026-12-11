@@ -13,7 +13,7 @@ metadata:
   name: prometheus-oauth2-proxy
 spec:
   forwardAuth:
-    address: http://prometheus-oauth2-proxy.prometheus.svc.cluster.local:4180/
+    address: http://prometheus-oauth2-proxy.traefik.svc.cluster.local:4180/
     trustForwardHeader: true
     authResponseHeaders:
       - X-Auth-Request-User
