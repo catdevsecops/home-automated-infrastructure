@@ -63,6 +63,15 @@ traefik:
     accessMode: ReadWriteOnce
     size: 128Mi
     path: /data
+  # The worker=light toleration only ALLOWS Traefik onto dartagnan (which
+  # carries that taint); it does not PIN it there. With hostNetwork: true,
+  # the pod binds 80/443 on whatever node it lands on, and *.cavaleiro.in
+  # DNS points at dartagnan (10.10.15.12) specifically - so a rollout that
+  # reschedules Traefik onto any untainted node (e.g. the newer `ana`)
+  # silently blackholes all ingress. nodeSelector hard-pins it to the node
+  # the DNS expects. The toleration is still required to be admitted there.
+  nodeSelector:
+    kubernetes.io/hostname: dartagnan
   tolerations:
     - key: worker
       operator: Equal

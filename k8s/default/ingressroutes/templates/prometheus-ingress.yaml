@@ -27,9 +27,18 @@ spec:
   # /oauth2/* (login, callback, logout) must bypass the forwardAuth
   # middleware and go straight to oauth2-proxy itself - otherwise the
   # auth flow tries to authenticate its own callback and loops.
+  #
+  # priority must be HIGHER than the catch-all route below. Traefik's
+  # default priority is the rule length, so the catch-all
+  # Host(`prom.cavaleiro.in`) (len 25) would otherwise be beaten by this
+  # longer rule (len 51) automatically - but any explicit priority here
+  # replaces that length, so it must be set high on purpose. A previous
+  # value of 10 was LOWER than the catch-all's effective 25, so /oauth2/*
+  # fell through to the forwardAuth route, the path was rewritten to "/",
+  # and every callback looped as "initiating login".
   - match: Host(`prom.cavaleiro.in`) && PathPrefix(`/oauth2/`)
     kind: Rule
-    priority: 10
+    priority: 100
     services:
     - name: prometheus-oauth2-proxy
       namespace: traefik
