@@ -34,7 +34,7 @@ resource "kubernetes_manifest" "prometheus_oauth2_proxy_external_secret" {
     kind       = "ExternalSecret"
     metadata = {
       name      = "prometheus-oauth2-proxy"
-      namespace = "prometheus"
+      namespace = "traefik"
     }
     spec = {
       refreshInterval = "12h"
