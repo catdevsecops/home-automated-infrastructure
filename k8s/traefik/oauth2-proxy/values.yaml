@@ -11,6 +11,13 @@ oauth2-proxy:
     oidc-issuer-url: https://cognito-idp.us-east-2.amazonaws.com/us-east-2_z3NbgStHJ
     redirect-url: https://prom.cavaleiro.in/oauth2/callback
     email-domain: "*"
+    # Cognito federates identity from Google Workspace via SAML, and its
+    # SAML attribute_mapping only maps "email" (no email_verified claim),
+    # so every id_token comes back with email_verified=false regardless of
+    # the real Google account state. oauth2-proxy's OIDC provider rejects
+    # that by default ("email not verified"), so it must be told to trust
+    # Cognito/the upstream IdP instead of the unset claim.
+    insecure-oidc-allow-unverified-email: "true"
     cookie-secure: "true"
     cookie-domain: .cavaleiro.in
     whitelist-domain: .cavaleiro.in
