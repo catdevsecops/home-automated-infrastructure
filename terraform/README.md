@@ -41,6 +41,7 @@ Deploy e configuração do **ArgoCD** no cluster:
 - Sincronização automática de manifestos Kubernetes
 - Gerenciamento de aplicações via GitOps
 - Integração com o repositório Git
+- Login SSO via OIDC: `configs.cm."oidc.config"` aponta para o App Client Cognito (`terraform/us-east-2/cognito-auth`), federado com Google Workspace. `clientID`/`clientSecret` são lidos do próprio `argocd-secret` (via a sintaxe `$key` do argo-helm, sem prefixo de nome — o `ExternalSecret` da stack `ssm/argocd` faz merge dessas chaves no secret que o Helm já gerencia); `issuer` é lido como valor literal via `data.terraform_remote_state` porque o Dex resolve esse campo sozinho via HTTP, sem passar pela indireção de secret
 
 #### `/bootstrap/argocd-applicationset`
 
@@ -68,18 +69,41 @@ Contas de serviço para integração com sistemas externos:
 - Credenciais para acesso programático
 - Políticas de segurança e permissões
 
+### `/us-east-1` - Recursos na AWS (Região N. Virginia)
+
+#### `/us-east-1/acm-cognito-auth`
+
+Certificado ACM para `auth.cavaleiro.in`, usado pelo domínio customizado do Cognito Hosted UI:
+
+- O Cognito Hosted UI exige que o certificado do domínio customizado exista em `us-east-1`, independente da região onde o User Pool foi criado
+- Output `certificate_arn` é consumido pela stack `us-east-2/cognito-auth` via `terraform_remote_state`
+
 ### `/us-east-2` - Recursos na AWS (Região Ohio)
 
 Recursos provisionados na região `us-east-2` da AWS para suporte à infraestrutura.
 
+#### `/us-east-2/cognito-auth`
+
+**Amazon Cognito User Pool** (`skynet-corp-auth`) que faz a ponte entre o SAML do Google Workspace e OIDC genérico:
+
+- `aws_cognito_identity_provider` federa com o Google Workspace via metadata SAML (armazenado em SSM pela stack `ssm/cognito-google-saml`)
+- Hosted UI em domínio customizado `auth.cavaleiro.in` (certificado da stack `us-east-1/acm-cognito-auth`)
+- Um `aws_cognito_user_pool_client` por aplicação consumidora: `hermes`, `argocd`, `grafana`, `prometheus` (usado pelo `oauth2-proxy` em frente ao Prometheus) — cada um com seu próprio par client id/secret e callback/logout URLs
+- Outputs expõem `oidc_issuer` (comum a todos, não sensível) e `<app>_client_id`/`<app>_client_secret` (sensível) por client
+
+**Padrão para adicionar uma nova aplicação ao SSO:**
+1. Novo `aws_cognito_user_pool_client` aqui, com `generate_secret = true` e `supported_identity_providers = [aws_cognito_identity_provider.google_workspace.provider_name]`
+2. Novas variáveis `<app>_callback_urls`/`<app>_logout_urls` e outputs `<app>_client_id`/`<app>_client_secret`
+3. Nova stack em `us-east-2/ssm/<app>` (ver abaixo) para levar o client id/secret até o cluster
+
 #### `/us-east-2/ssm`
 
-**AWS Systems Manager Parameter Store** para gerenciamento de segredos:
+**AWS Systems Manager Parameter Store** para gerenciamento de segredos — uma subpasta/stack por aplicação (ex.: `ssm/hermes`, `ssm/argocd`, `ssm/grafana`, `ssm/prometheus-oauth2-proxy`, `ssm/traefik`, `ssm/cloudflared`, `ssm/home-assistant`, `ssm/arc-systems-arc-runner-set`, `ssm/cognito-google-saml`):
 
-- Armazenamento centralizado de credenciais
-- Criptografia com KMS
-- Versionamento automático
-- Auditoria de acesso via CloudTrail
+- Cada stack cria um `aws_ssm_parameter` do tipo `SecureString` (geralmente um único parâmetro JSON com várias chaves) com valor placeholder (`"secure"`) e `lifecycle.ignore_changes = [value]`, para que o Terraform nunca sobrescreva o valor real preenchido manualmente após o apply
+- Cada stack também declara o `kubernetes_manifest` do `ExternalSecret` (ou deixa isso para o chart Helm da aplicação, dependendo se o chart já expõe esse hook) que sincroniza o parâmetro para dentro do cluster
+- Exceção: `ssm/prometheus-oauth2-proxy` gera o `cookie_secret` sozinho via `random_password`, já que esse valor não vem do Cognito — só `oidc_client_id`/`oidc_client_secret` precisam de preenchimento manual
+- Criptografia com KMS, versionamento automático e auditoria de acesso via CloudTrail
 
 #### `/us-east-2/secret-store-ssm`
 
@@ -237,11 +261,15 @@ ArgoCD lerá automaticamente as pastas dentro de `/k8s/`:
 ```
 k8s/
 ├── home-assistant/
+├── hermes/
 ├── traefik/
-├── prometheus/
-├── grafana/
+├── prometheus/           # kube-prometheus-stack + oauth2-proxy
 ├── external-secrets/
 ├── postgres/
+├── default/              # IngressRoutes/Middlewares
+├── cloudflare/
+├── arc-systems/
+├── kube-system/
 └── ... (outras aplicações)
 ```
 
@@ -320,6 +348,7 @@ O estado do Terraform é armazenado em S3 para:
 - Todos os segredos devem ser armazenados em **AWS SSM Parameter Store**
 - Sincronizados para o Kubernetes via **External Secrets Operator**
 - Nunca armazene credenciais em variáveis `.tfvars` ou no Git
+- Outputs sensíveis do Terraform (client secrets do Cognito, etc.) não fluem automaticamente para o SSM — são copiados manualmente após o `apply` da stack que os gera (`terraform output -raw <nome>` + `aws ssm put-parameter --overwrite`), já que o próprio `ignore_changes` da stack `ssm/<app>` impede que um plan futuro os sobrescreva
 
 ### Princípio do Menor Privilégio
 
