@@ -25,6 +25,12 @@ traefik:
       hostPort: 9500
       protocol: TCP
   hostNetwork: true
+  deployment:
+    # Required alongside hostNetwork: true - without it, the pod inherits
+    # the host's /etc/resolv.conf instead of the cluster's CoreDNS, and any
+    # *.svc.cluster.local lookup (e.g. the oauth2-proxy ForwardAuth target)
+    # fails with NXDOMAIN against the host's resolver.
+    dnsPolicy: ClusterFirstWithHostNet
   ingressRoute:
     dashboard:
       enabled: true
