@@ -24,8 +24,20 @@ spec:
   entryPoints:
     - websecure
   routes:
+  # /oauth2/* (login, callback, logout) must bypass the forwardAuth
+  # middleware and go straight to oauth2-proxy itself - otherwise the
+  # auth flow tries to authenticate its own callback and loops.
+  - match: Host(`prom.cavaleiro.in`) && PathPrefix(`/oauth2/`)
+    kind: Rule
+    priority: 10
+    services:
+    - name: prometheus-oauth2-proxy
+      namespace: traefik
+      port: 4180
   - match: Host(`prom.cavaleiro.in`)
     kind: Rule
+    middlewares:
+      - name: prometheus-oauth2-proxy
     services:
     - name:  prometheus-kube-prometheus-prometheus
       namespace: prometheus
