@@ -61,6 +61,18 @@ hermes-agent:
         remoteRef:
           key: /k8s/hermes
           property: google_workspace_client_secret
+      - secretKey: API_SERVER_KEY
+        remoteRef:
+          key: /k8s/hermes
+          property: api_server_key
+
+  # OpenAI-compatible API server, exposto em hermesllm.cavaleiro.in (porta 8642).
+  # Autenticacao via API_SERVER_KEY (header Authorization: Bearer), injetada pelo
+  # ExternalSecret acima.
+  apiServer:
+    enabled: true
+    host: 0.0.0.0
+    port: 8642
 
   dashboard:
     enabled: true
@@ -74,7 +86,16 @@ hermes-agent:
   service:
     enabled: true
     type: ClusterIP
+    # port continua sendo a porta usada pelo readinessProbe TCP (dashboard).
     port: 9119
+    # Lista explicita substitui a porta legada: expoe dashboard (9119) e API server (8642).
+    ports:
+      - name: dashboard
+        port: 9119
+        targetPort: 9119
+      - name: api-server
+        port: 8642
+        targetPort: 8642
 
   ingress:
     enabled: false
