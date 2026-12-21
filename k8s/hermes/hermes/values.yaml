@@ -99,3 +99,19 @@ hermes-agent:
 
   ingress:
     enabled: false
+
+  # Recursos dimensionados para ~75% da capacidade do node ana (4 CPU / 32Gi).
+  # requests = limits para QoS Guaranteed e reserva previsivel no node.
+  resources:
+    requests:
+      cpu: "3"
+      memory: "23Gi"
+    limits:
+      cpu: "3"
+      memory: "23Gi"
+
+  # Fixa o Hermes em node amd64 (hoje so o ana, 32Gi RAM). Os demais nodes sao
+  # Raspberry Pi arm64 com 3.7Gi, onde requests de 23Gi nunca agendariam.
+  # Premissa: o(s) node(s) amd64 tem capacidade >= 23Gi.
+  nodeSelector:
+    kubernetes.io/arch: amd64
