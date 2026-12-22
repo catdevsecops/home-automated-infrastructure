@@ -100,12 +100,14 @@ hermes-agent:
   ingress:
     enabled: false
 
-  # Recursos dimensionados para ~75% da capacidade do node ana (4 CPU / 32Gi).
-  # requests = limits para QoS Guaranteed e reserva previsivel no node.
+  # Node ana: 4 CPU / 32Gi. requests em ~40% e limits em ~75% da capacidade.
+  # requests menores (QoS Burstable) permitem o scheduler encaixar o pod novo
+  # ao lado do antigo no MESMO node durante o rolling update do StatefulSet,
+  # facilitando a troca de pods sem precisar de outro host.
   resources:
     requests:
-      cpu: "3"
-      memory: "23Gi"
+      cpu: "1600m"
+      memory: "12Gi"
     limits:
       cpu: "3"
       memory: "23Gi"
