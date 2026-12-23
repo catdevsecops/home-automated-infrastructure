@@ -4,5 +4,5 @@ name: hermes
 
 dependencies:
   - name: hermes-agent
-    version: 1.32.0
+    version: 1.35.0
     repository: https://jyje.github.io/hermes-agent-helm
