@@ -1,6 +1,9 @@
 hermes-agent:
   fullnameOverride: hermes
 
+  image:
+    tag: "v1.1.0"
+
   controller:
     type: statefulset
 
