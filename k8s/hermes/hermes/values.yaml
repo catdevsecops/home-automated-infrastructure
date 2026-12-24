@@ -91,7 +91,7 @@ hermes-agent:
     type: ClusterIP
     # port continua sendo a porta usada pelo readinessProbe TCP (dashboard).
     port: 9119
-    # Lista explicita substitui a porta legada: expoe dashboard (9119) e API server (8642).
+    # Lista explicita substitui a porta legada: expoe dashboard (9119), API server (8642) e MCP server (8643).
     ports:
       - name: dashboard
         port: 9119
@@ -99,6 +99,9 @@ hermes-agent:
       - name: api-server
         port: 8642
         targetPort: 8642
+      - name: mcp-server
+        port: 8643
+        targetPort: 8643
 
   ingress:
     enabled: false
