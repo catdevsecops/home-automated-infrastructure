@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: xiaozhi-server-model-pv
+spec:
+  storageClassName: local-storage
+  capacity:
+    storage: 2Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  # Retain: o model.pt (SenseVoiceSmall) e pesado e pre-populado fora do chart,
+  # nunca deve ser apagado se o PVC for removido.
+  persistentVolumeReclaimPolicy: Retain
+  local:
+    path: /var/mnt/xiaozhi-server-model
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            # Fixa o volume no node amd64 (ana), onde o pod do server roda.
+            - key: kubernetes.io/arch
+              operator: In
+              values:
+                - amd64

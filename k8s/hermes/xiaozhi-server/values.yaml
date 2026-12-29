@@ -24,6 +24,25 @@ xiaozhi-server:
         cpu: "2"
         memory: 2Gi
 
+    # PVs locais estaticos (StorageClass local-storage, no-provisioner)
+    # fixados em ana, junto do nodeSelector acima. Sem storageClassName
+    # explicito o PVC nunca seria satisfeito: o cluster nao tem default
+    # StorageClass. Ver k8s/kube-system/local-storage/templates/pv-xiaozhi-server-*.yaml
+    persistence:
+      data:
+        enabled: true
+        storageClassName: local-storage
+        accessModes:
+          - ReadWriteOnce
+        size: 2Gi
+    model:
+      enabled: true
+      persistence:
+        storageClassName: local-storage
+        accessModes:
+          - ReadWriteOnce
+        size: 2Gi
+
   web:
     enabled: true
 
@@ -38,6 +57,15 @@ xiaozhi-server:
       limits:
         cpu: "1"
         memory: 1Gi
+
+    # PV local estatico fixado em ana, mesma razao do server acima.
+    # Ver k8s/kube-system/local-storage/templates/pv-xiaozhi-web-uploadfile.yaml
+    persistence:
+      enabled: true
+      storageClassName: local-storage
+      accessModes:
+        - ReadWriteOnce
+      size: 5Gi
 
   # ---------------------------------------------------------------------------
   # MySQL — StatefulSet com PV local estatico fixado no node amd64 (ana).
