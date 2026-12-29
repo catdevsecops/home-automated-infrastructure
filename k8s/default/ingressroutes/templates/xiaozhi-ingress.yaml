@@ -1,0 +1,80 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: buddy-api-ingress-default
+spec:
+  entryPoints:
+    - web
+  routes:
+  - match: Host(`buddy-api.cavaleiro.in`)
+    kind: Rule
+    middlewares:
+      - name: redirect-https # Aplica o redirecionamento aqui
+    services:
+    - name: hermes-xiaozhi-server-server
+      namespace: hermes
+      port: 8003 # HTTP (visao/OTA) do xiaozhi-esp32-server
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: buddy-api-ingress-default-ssl
+spec:
+  entryPoints:
+    - websecure
+  routes:
+  # /xiaozhi/v1/* e o endpoint WebSocket (streaming VAD/ASR/LLM/TTS) usado
+  # pelos dispositivos ESP32 para "subscribe". O Traefik faz o upgrade
+  # HTTP->WebSocket automaticamente (sem config extra), expondo wss://
+  # nesta mesma entrypoint TLS. Precisa de priority explicita e maior que
+  # o catch-all abaixo, senao a regra mais curta (Host only) vence.
+  - match: Host(`buddy-api.cavaleiro.in`) && PathPrefix(`/xiaozhi/v1/`)
+    kind: Rule
+    priority: 100
+    services:
+    - name: hermes-xiaozhi-server-server
+      namespace: hermes
+      port: 8000 # WebSocket (wss://buddy-api.cavaleiro.in/xiaozhi/v1/)
+  - match: Host(`buddy-api.cavaleiro.in`)
+    kind: Rule
+    services:
+    - name: hermes-xiaozhi-server-server
+      namespace: hermes
+      port: 8003 # HTTP (visao/OTA) do xiaozhi-esp32-server
+  tls:
+    certResolver: cloudflare
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: buddy-manager-ingress-default
+spec:
+  entryPoints:
+    - web
+  routes:
+  - match: Host(`buddy-manager.cavaleiro.in`)
+    kind: Rule
+    middlewares:
+      - name: redirect-https # Aplica o redirecionamento aqui
+    services:
+    - name: hermes-xiaozhi-server-web
+      namespace: hermes
+      port: 8002 # Console de controle (manager-api/web) do xiaozhi-esp32-server
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: buddy-manager-ingress-default-ssl
+spec:
+  entryPoints:
+    - websecure
+  routes:
+  - match: Host(`buddy-manager.cavaleiro.in`)
+    kind: Rule
+    services:
+    - name: hermes-xiaozhi-server-web
+      namespace: hermes
+      port: 8002 # Console de controle (manager-api/web) do xiaozhi-esp32-server
+  tls:
+    certResolver: cloudflare
