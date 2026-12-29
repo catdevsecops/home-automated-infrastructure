@@ -1,14 +1,43 @@
 xiaozhi-server:
   # ---------------------------------------------------------------------------
-  # Primeira versao: apenas MySQL + Redis, para restaurar um backup ja pronto.
-  # O server (Python WS) e o web (manager-api/web) ficam desligados ate o
-  # backup estar restaurado e validado.
+  # Timezone global (TZ) injetado em server, web e usado no JDBC serverTimezone.
+  # ---------------------------------------------------------------------------
+  global:
+    timezone: America/Sao_Paulo
+
+  # ---------------------------------------------------------------------------
+  # Backup do MySQL ja restaurado e validado: server (Python WS) e web
+  # (manager-api/web) habilitados, completando a instalacao.
   # ---------------------------------------------------------------------------
   server:
-    enabled: false
+    enabled: true
+
+    # Fixa no node amd64 (ana), junto de mysql/redis e do PV local do backup.
+    nodeSelector:
+      kubernetes.io/arch: amd64
+
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "2"
+        memory: 2Gi
 
   web:
-    enabled: false
+    enabled: true
+
+    # Fixa no node amd64 (ana) por simetria com os demais componentes.
+    nodeSelector:
+      kubernetes.io/arch: amd64
+
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
 
   # ---------------------------------------------------------------------------
   # MySQL — StatefulSet com PV local estatico fixado no node amd64 (ana).
