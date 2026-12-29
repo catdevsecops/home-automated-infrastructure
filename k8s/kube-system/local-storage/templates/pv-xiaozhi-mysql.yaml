@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: xiaozhi-mysql-pv
+spec:
+  storageClassName: local-storage
+  capacity:
+    storage: 10Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  # Reclaim Retain: o backup restaurado nunca deve ser apagado se o PVC for removido.
+  persistentVolumeReclaimPolicy: Retain
+  local:
+    path: /var/mnt/xiaozhi-mysql-data
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            # Fixa o volume no node amd64 (ana), onde o backup do MySQL sera restaurado.
+            # Os demais workers sao Raspberry Pi arm64 e nao devem hospedar este volume.
+            - key: kubernetes.io/arch
+              operator: In
+              values:
+                - amd64

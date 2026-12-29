@@ -1,0 +1,80 @@
+xiaozhi-server:
+  # ---------------------------------------------------------------------------
+  # Primeira versao: apenas MySQL + Redis, para restaurar um backup ja pronto.
+  # O server (Python WS) e o web (manager-api/web) ficam desligados ate o
+  # backup estar restaurado e validado.
+  # ---------------------------------------------------------------------------
+  server:
+    enabled: false
+
+  web:
+    enabled: false
+
+  # ---------------------------------------------------------------------------
+  # MySQL — StatefulSet com PV local estatico fixado no node amd64 (ana).
+  # ---------------------------------------------------------------------------
+  mysql:
+    enabled: true
+    image:
+      repository: mysql
+      tag: "8.4"
+    auth:
+      database: xiaozhi_esp32_server
+      passwordKey: mysql_root_password
+
+    # Senha consumida do AWS SSM Parameter Store via External Secrets Operator.
+    # O ExternalSecret materializa o Secret que o StatefulSet referencia.
+    externalSecrets:
+      enabled: true
+      apiVersion: external-secrets.io/v1
+      secretStoreRef:
+        name: aws-ssm-store
+        kind: ClusterSecretStore
+      refreshInterval: 1h
+      remoteRef:
+        key: /k8s/xiaozhi-server
+        property: mysql_root_password
+
+    # PV local estatico (StorageClass local-storage, no-provisioner) fixado em ana.
+    # Ver k8s/kube-system/local-storage/templates/pv-xiaozhi-mysql.yaml
+    persistence:
+      enabled: true
+      storageClassName: local-storage
+      accessModes:
+        - ReadWriteOnce
+      size: 10Gi
+
+    # Fixa o MySQL no node amd64 (ana), onde o PV local e o backup residem.
+    nodeSelector:
+      kubernetes.io/arch: amd64
+
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "2"
+        memory: 2Gi
+
+  # ---------------------------------------------------------------------------
+  # Redis — cache efemero (sem persistencia, como no docker-compose original).
+  # Fixado no mesmo node amd64 por simetria com o MySQL.
+  # ---------------------------------------------------------------------------
+  redis:
+    enabled: true
+    image:
+      repository: redis
+      tag: "8.0"
+    persistence:
+      enabled: false
+
+    nodeSelector:
+      kubernetes.io/arch: amd64
+
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi

@@ -1,0 +1,5 @@
+# Dependencies OCI resolvidas pelo ArgoCD repo-server em tempo de sync.
+# Nao commitar artefatos locais de `helm dependency build`.
+charts/
+Chart.lock
+*.tgz

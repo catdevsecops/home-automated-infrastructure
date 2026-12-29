@@ -45,6 +45,12 @@ locals {
               type    = "bind"
               options = ["bind", "rw", "rshared"]
             },
+            {
+              destination = "/var/lib/xiaozhi-mysql-data"
+              source : "/var/mnt/xiaozhi-mysql-data"
+              type    = "bind"
+              options = ["bind", "rw", "rshared"]
+            },
           ]
           extraArgs = {
             rotate-server-certificates = true
