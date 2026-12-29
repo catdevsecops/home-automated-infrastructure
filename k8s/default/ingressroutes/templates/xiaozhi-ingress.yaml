@@ -24,6 +24,18 @@ spec:
   entryPoints:
     - websecure
   routes:
+  # /xiaozhi/v1/* e o endpoint WebSocket (streaming VAD/ASR/LLM/TTS) usado
+  # pelos dispositivos ESP32 para "subscribe". O Traefik faz o upgrade
+  # HTTP->WebSocket automaticamente (sem config extra), expondo wss://
+  # nesta mesma entrypoint TLS. Precisa de priority explicita e maior que
+  # o catch-all abaixo, senao a regra mais curta (Host only) vence.
+  - match: Host(`buddy-api.cavaleiro.in`) && PathPrefix(`/xiaozhi/v1/`)
+    kind: Rule
+    priority: 100
+    services:
+    - name: hermes-xiaozhi-server-server
+      namespace: hermes
+      port: 8000 # WebSocket (wss://buddy-api.cavaleiro.in/xiaozhi/v1/)
   - match: Host(`buddy-api.cavaleiro.in`)
     kind: Rule
     services:
