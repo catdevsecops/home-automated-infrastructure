@@ -51,6 +51,24 @@ locals {
               type    = "bind"
               options = ["bind", "rw", "rshared"]
             },
+            {
+              destination = "/var/lib/xiaozhi-server-data"
+              source : "/var/mnt/xiaozhi-server-data"
+              type    = "bind"
+              options = ["bind", "rw", "rshared"]
+            },
+            {
+              destination = "/var/lib/xiaozhi-server-model"
+              source : "/var/mnt/xiaozhi-server-model"
+              type    = "bind"
+              options = ["bind", "rw", "rshared"]
+            },
+            {
+              destination = "/var/lib/xiaozhi-web-uploadfile"
+              source : "/var/mnt/xiaozhi-web-uploadfile"
+              type    = "bind"
+              options = ["bind", "rw", "rshared"]
+            },
           ]
           extraArgs = {
             rotate-server-certificates = true
