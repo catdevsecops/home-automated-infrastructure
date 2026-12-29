@@ -1,0 +1,10 @@
+apiVersion: v2
+name: xiaozhi-server
+version: 1.0.0
+dependencies:
+  # Chart publicado em oci://ghcr.io/catdevsecops/charts/xiaozhi-server pelo
+  # workflow helm-release.yml do repo xiaozhi-esp32-server. Bumpar a version
+  # aqui sempre que o chart upstream for republicado.
+  - name: xiaozhi-server
+    version: "0.1.0"
+    repository: "oci://ghcr.io/catdevsecops/charts"
