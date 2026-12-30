@@ -52,12 +52,16 @@ xiaozhi-server:
           - ReadWriteOnce
         size: 2Gi
     # ASR local (SenseVoiceSmall): opt-in para testar o ASR local nesta release.
-    # Com enabled=true o chart roda um initContainer que baixa o model.pt
-    # (~893MB, ModelScope) para o PV, de forma idempotente, em vez de kubectl cp.
+    # O model.pt (~893MB) ja foi populado no PV manualmente durante o bring-up.
+    # Sobrescrevemos download.url com vazio para NAO renderizar o initContainer
+    # de download: o chart tem um default de download.url (ModelScope) e esse
+    # initContainer roda como UID 100 (curlimages/curl), sem permissao de
+    # ler/escrever o PV criado com dono root (drwx------), entrando em CrashLoop
+    # (curl erro 23). Com o arquivo ja presente, o download e desnecessario.
     model:
       enabled: true
       download:
-        url: https://modelscope.cn/models/iic/SenseVoiceSmall/resolve/master/model.pt
+        url: ""
       persistence:
         storageClassName: local-storage
         accessModes:
