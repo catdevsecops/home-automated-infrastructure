@@ -12,6 +12,22 @@ xiaozhi-server:
   server:
     enabled: true
 
+    # Sobrecarrega a imagem padrao do chart (upstream xinnan-tech) pela imagem
+    # do nosso fork catdevsecops, tag da ultima release v0.9.9-20261230
+    # (workflow docker-image.yml publica server_<versao> + server_latest).
+    image:
+      repository: ghcr.io/catdevsecops/xiaozhi-esp32-server
+      tag: server_0.9.9-20261230
+
+    # Segredo da manager-api consumido do AWS SSM Parameter Store via External
+    # Secrets Operator. O ExternalSecret materializa o Secret
+    # `xiaozhi-server-managerapi` (ver templates/managerapi-externalsecret.yaml);
+    # aqui apenas apontamos para ele, sem nunca colocar o valor no Git.
+    managerApi:
+      auth:
+        existingSecret: xiaozhi-server-managerapi
+        secretKey: manager-api-secret
+
     # Fixa no node amd64 (ana), junto de mysql/redis e do PV local do backup.
     nodeSelector:
       kubernetes.io/arch: amd64
@@ -35,8 +51,13 @@ xiaozhi-server:
         accessModes:
           - ReadWriteOnce
         size: 2Gi
+    # ASR local (SenseVoiceSmall): opt-in para testar o ASR local nesta release.
+    # Com enabled=true o chart roda um initContainer que baixa o model.pt
+    # (~893MB, ModelScope) para o PV, de forma idempotente, em vez de kubectl cp.
     model:
       enabled: true
+      download:
+        url: https://modelscope.cn/models/iic/SenseVoiceSmall/resolve/master/model.pt
       persistence:
         storageClassName: local-storage
         accessModes:
@@ -45,6 +66,17 @@ xiaozhi-server:
 
   web:
     enabled: true
+
+    # Mesma sobrecarga de imagem do server: fork catdevsecops, tag web_ da
+    # ultima release v0.9.9-20261230.
+    image:
+      repository: ghcr.io/catdevsecops/xiaozhi-esp32-server
+      tag: web_0.9.9-20261230
+
+    # Seed do Liquibase (aplicado apenas no PRIMEIRO deploy): idioma portugues.
+    # Injeta SEED_LANG=pt como contexto do Liquibase no manager-api.
+    seed:
+      lang: pt
 
     # Fixa no node amd64 (ana) por simetria com os demais componentes.
     nodeSelector:

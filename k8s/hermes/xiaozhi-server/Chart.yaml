@@ -6,5 +6,5 @@ dependencies:
   # workflow helm-release.yml do repo xiaozhi-esp32-server. Bumpar a version
   # aqui sempre que o chart upstream for republicado.
   - name: xiaozhi-server
-    version: "0.1.0"
+    version: "0.3.1"
     repository: "oci://ghcr.io/catdevsecops/charts"
