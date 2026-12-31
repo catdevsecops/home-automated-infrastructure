@@ -12,6 +12,15 @@ xiaozhi-server:
   server:
     enabled: true
 
+    # Endurece o seccomp: o default do chart e `Unconfined` (heranca do compose),
+    # que exige o namespace hermes em PSA `privileged`. No modo manager-api + ASR
+    # por API o server NAO precisa de Unconfined (validado: sobe com RuntimeDefault,
+    # asr成功 ASR_QwenAsrIntl). Com RuntimeDefault o namespace pode voltar a
+    # `baseline`. (O label PSA do namespace e aplicado manualmente, fora do Git.)
+    securityContext:
+      seccompProfile:
+        type: RuntimeDefault
+
     # Sobrecarrega a imagem padrao do chart (upstream xinnan-tech) pela imagem
     # do nosso fork catdevsecops, tag da ultima release v0.9.9-20261230
     # (workflow docker-image.yml publica server_<versao> + server_latest).
