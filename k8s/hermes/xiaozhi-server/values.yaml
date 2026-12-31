@@ -51,9 +51,16 @@ xiaozhi-server:
         accessModes:
           - ReadWriteOnce
         size: 2Gi
-    # ASR local (SenseVoiceSmall): opt-in para testar o ASR local nesta release.
+    # ASR local (SenseVoiceSmall): opt-in para testar o ASR local.
     # Com enabled=true o chart roda um initContainer que baixa o model.pt
-    # (~893MB, ModelScope) para o PV, de forma idempotente, em vez de kubectl cp.
+    # (~893MB, ModelScope) para o PV, de forma idempotente.
+    #
+    # No chart 0.3.2 esse initContainer roda como ROOT por default
+    # (server.model.download.securityContext), corrigindo o CrashLoop do 0.3.1:
+    # o PV `model` foi criado com dono root (drwx------), e o UID 100 do curl nao
+    # conseguia ler o arquivo existente nem gravar o download (curl erro 23).
+    # Como o model.pt ja esta no PV, o root le, detecta o arquivo e PULA o
+    # download (idempotente) — sem rede, sem CrashLoop.
     model:
       enabled: true
       download:
