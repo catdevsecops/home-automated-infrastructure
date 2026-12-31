@@ -10,6 +10,13 @@ spec:
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
+  # claimRef explicito: reserva este PV para o PVC de data do server. Sem isso,
+  # como server-data e server-model sao ambos 2Gi/amd64/local-storage, o binder
+  # os troca quando os dois ficam Available juntos (ocorreu no rebind). Ver
+  # pv-xiaozhi-mysql.yaml para o contexto completo da causa raiz.
+  claimRef:
+    namespace: hermes
+    name: hermes-xiaozhi-server-server-data
   local:
     path: /var/mnt/xiaozhi-server-data
   nodeAffinity:

@@ -9,6 +9,11 @@ spec:
   volumeMode: Filesystem
   accessModes:
     - ReadWriteOnce
+  # claimRef explicito: reserva este PV para o PVC do Home Assistant.
+  # Padronizacao para binding deterministico em todos os PVs local-storage.
+  claimRef:
+    namespace: home-assistant
+    name: home-assistant-home-assistant-home-assistant-home-assistant-0
   local:
     path: /var/mnt/home-assistant-data
   nodeAffinity:

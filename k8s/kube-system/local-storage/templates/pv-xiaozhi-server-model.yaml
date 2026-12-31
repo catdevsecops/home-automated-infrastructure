@@ -12,6 +12,12 @@ spec:
   # Retain: o model.pt (SenseVoiceSmall) e pesado e pre-populado fora do chart,
   # nunca deve ser apagado se o PVC for removido.
   persistentVolumeReclaimPolicy: Retain
+  # claimRef explicito: reserva este PV (contem o model.pt de 893MB) para o PVC
+  # de model do server. Par do pv-xiaozhi-server-data.yaml — ambos 2Gi/amd64, o
+  # binder os cruzava sem claimRef.
+  claimRef:
+    namespace: hermes
+    name: hermes-xiaozhi-server-server-model
   local:
     path: /var/mnt/xiaozhi-server-model
   nodeAffinity:

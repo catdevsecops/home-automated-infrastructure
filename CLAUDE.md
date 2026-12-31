@@ -421,6 +421,13 @@ Cuidados adicionais:
 - Com `reclaimPolicy: Retain`, após deletar um PVC o PV vai para `Released`
   (dados preservados) e **não** volta sozinho para `Available` — é preciso
   limpar o `claimRef` manualmente antes de reutilizá-lo.
+- **Aplique a regra de forma abrangente, nunca pontual.** Ao corrigir um binding
+  cruzado, adicione `claimRef` em **todos** os PVs do grupo intercambiável (mesma
+  `storageClass` + capacidade + `nodeAffinity`), não só nos do caminho crítico.
+  Deixar dois PVs equivalentes `Available` ao mesmo tempo sem `claimRef` faz o
+  binder cruzá-los na hora. Antes de fechar qualquer correção, rode
+  `kubectl get pv` e confirme que todo PV `local-storage` com dono legítimo tem
+  `claimRef`.
 
 ### Namespace Management
 

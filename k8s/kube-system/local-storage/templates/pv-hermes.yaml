@@ -9,6 +9,11 @@ spec:
   volumeMode: Filesystem
   accessModes:
     - ReadWriteOnce
+  # claimRef explicito: reserva este PV para o PVC do StatefulSet hermes.
+  # Padronizacao para binding deterministico em todos os PVs local-storage.
+  claimRef:
+    namespace: hermes
+    name: data-hermes-0
   local:
     path: /var/mnt/hermes-data
   nodeAffinity:
