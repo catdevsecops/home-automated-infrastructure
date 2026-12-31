@@ -10,12 +10,7 @@ xiaozhi-server:
   # (manager-api/web) habilitados, completando a instalacao.
   # ---------------------------------------------------------------------------
   server:
-    # DESABILITADO TEMPORARIAMENTE (PR de parada para rebind de PV).
-    # O server depende do MySQL; paramos os tres juntos para migrar o datadir
-    # do path cruzado (/var/mnt/postgres-data via prometheus-pv) para o path
-    # correto (/var/mnt/xiaozhi-mysql-data via xiaozhi-mysql-pv). Sera revertido
-    # para `true` na PR seguinte, apos a migracao dos dados e correcao dos PVs.
-    enabled: false
+    enabled: true
 
     # Endurece o seccomp: o default do chart e `Unconfined` (heranca do compose),
     # que exige o namespace hermes em PSA `privileged`. No modo manager-api + ASR
@@ -88,11 +83,7 @@ xiaozhi-server:
         size: 2Gi
 
   web:
-    # DESABILITADO TEMPORARIAMENTE (PR de parada para rebind de PV).
-    # O web (manager-api) depende do MySQL; parado junto. Sera revertido para
-    # `true` na PR seguinte. O PVC de uploadfile esta vazio (0 bytes), entao nao
-    # ha dado a migrar neste lado, apenas o rebind para xiaozhi-web-uploadfile-pv.
-    enabled: false
+    enabled: true
 
     # Mesma sobrecarga de imagem do server: fork catdevsecops, tag web_ da
     # ultima release v0.9.9-20261230.
@@ -130,14 +121,7 @@ xiaozhi-server:
   # MySQL — StatefulSet com PV local estatico fixado no node amd64 (ana).
   # ---------------------------------------------------------------------------
   mysql:
-    # DESABILITADO TEMPORARIAMENTE (PR de parada para rebind de PV).
-    # Para o StatefulSet de forma declarativa (o selfHeal do ArgoCD impede
-    # `kubectl scale` manual). Com o MySQL parado o datadir fecha limpo e pode
-    # ser migrado via rsync do path cruzado (/var/mnt/postgres-data) para o
-    # correto (/var/mnt/xiaozhi-mysql-data). O PVC `data-...-mysql-0` vem de
-    # volumeClaimTemplates e NAO e apagado ao remover o STS; os dados ficam
-    # intactos no PV (reclaimPolicy: Retain). Revertido para `true` na PR seguinte.
-    enabled: false
+    enabled: true
     image:
       repository: mysql
       tag: "8.4"

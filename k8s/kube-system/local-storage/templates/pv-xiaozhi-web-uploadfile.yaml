@@ -10,6 +10,12 @@ spec:
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
+  # claimRef explicito: reserva este PV para o PVC de uploadfile do web.
+  # Sem isso o binder cruzou o binding (o web agarrou o xiaozhi-mysql-pv, de
+  # 10Gi, e este PV ficou Available). Ver pv-xiaozhi-mysql.yaml para o contexto.
+  claimRef:
+    namespace: hermes
+    name: hermes-xiaozhi-server-web-uploadfile
   local:
     path: /var/mnt/xiaozhi-web-uploadfile
   nodeAffinity:
