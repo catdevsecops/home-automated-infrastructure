@@ -369,6 +369,59 @@ syncPolicy:
     allowEmpty: false
 ```
 
+### PersistentVolumes locais (local-storage) — sempre fixar `claimRef`
+
+Os PVs estáticos em `k8s/kube-system/local-storage/templates/pv-*.yaml` usam
+`storageClassName: local-storage` (no-provisioner). Para esses volumes, o binder
+do Kubernetes casa PVC↔PV **apenas por `storageClassName` + capacidade +
+`nodeAffinity`** — ele **ignora o nome do PV**. Sem um vínculo explícito, um PVC
+agarra o primeiro PV compatível disponível, o que gera **binding cruzado
+silencioso**: o vínculo fica `Bound` e válido nos dois lados, mas os dados vão
+parar no `local.path` errado do host.
+
+**Regra:** todo PV `local-storage` DEVE declarar `spec.claimRef` apontando para
+o PVC dono (namespace + nome exato). Isso "reserva" o PV e torna o binding
+determinístico, resistente a recriações.
+
+```yaml
+# ✅ CORRETO - claimRef trava o PV ao PVC certo
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: xiaozhi-mysql-pv
+spec:
+  storageClassName: local-storage
+  capacity:
+    storage: 10Gi
+  persistentVolumeReclaimPolicy: Retain
+  local:
+    path: /var/mnt/xiaozhi-mysql-data
+  claimRef:
+    namespace: hermes
+    name: data-hermes-xiaozhi-server-mysql-0   # nome exato do PVC dono
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/arch
+              operator: In
+              values: [amd64]
+```
+
+Cuidados adicionais:
+- **PVC de StatefulSet** (`volumeClaimTemplates`) tem nome
+  `<template>-<statefulset>-<ordinal>` (ex.: `data-hermes-xiaozhi-server-mysql-0`)
+  e é **imutável/gerado** — não dá para definir `volumeName` nele. O
+  determinismo vem **só** do `claimRef` no lado do PV.
+- Garanta `capacity.storage` do PV **>=** `resources.requests.storage` do PVC
+  (um PVC maior nunca binda num PV menor e vai "vazar" para outro PV).
+- Use `nodeAffinity` específica (ex.: `kubernetes.io/arch=amd64` fixando o nó
+  `ana`); evite expressões genéricas como `control-plane DoesNotExist` quando o
+  volume precisa viver num nó específico.
+- Com `reclaimPolicy: Retain`, após deletar um PVC o PV vai para `Released`
+  (dados preservados) e **não** volta sozinho para `Available` — é preciso
+  limpar o `claimRef` manualmente antes de reutilizá-lo.
+
 ### Namespace Management
 
 Sempre crie namespaces como recursos Git:

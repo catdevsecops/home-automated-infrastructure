@@ -11,6 +11,14 @@ spec:
     - ReadWriteOnce
   # Reclaim Retain: o backup restaurado nunca deve ser apagado se o PVC for removido.
   persistentVolumeReclaimPolicy: Retain
+  # claimRef explicito: reserva este PV para o PVC do StatefulSet do MySQL
+  # (volumeClaimTemplates -> data-<sts>-<ordinal>). Sem isso o binder do
+  # local-storage casa PVC<->PV so por storageClass+capacidade+nodeAffinity,
+  # ignorando o nome, e o PVC pode agarrar outro PV (foi o que ocorreu: o MySQL
+  # bindou no prometheus-pv). Com claimRef o binding e deterministico.
+  claimRef:
+    namespace: hermes
+    name: data-hermes-xiaozhi-server-mysql-0
   local:
     path: /var/mnt/xiaozhi-mysql-data
   nodeAffinity:
