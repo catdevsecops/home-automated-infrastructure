@@ -9,6 +9,11 @@ spec:
   volumeMode: Filesystem
   accessModes:
     - ReadWriteOnce
+  # claimRef explicito: reserva este PV para o PVC do Traefik.
+  # Padronizacao para binding deterministico em todos os PVs local-storage.
+  claimRef:
+    namespace: traefik
+    name: traefik-traefik
   local:
     path: /var/mnt/traefik
   nodeAffinity:
