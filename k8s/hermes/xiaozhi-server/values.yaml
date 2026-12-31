@@ -22,11 +22,13 @@ xiaozhi-server:
         type: RuntimeDefault
 
     # Sobrecarrega a imagem padrao do chart (upstream xinnan-tech) pela imagem
-    # do nosso fork catdevsecops, tag da ultima release v0.9.9-20261230
+    # do nosso fork catdevsecops, tag da ultima release v0.9.9-20261231
     # (workflow docker-image.yml publica server_<versao> + server_latest).
+    # Esta release inclui o provider ASR Whisper (sherpa-onnx) local pt-BR; a
+    # 20261230 anterior nao tinha o codigo whisper (buildada antes da PR #25).
     image:
       repository: ghcr.io/catdevsecops/xiaozhi-esp32-server
-      tag: server_0.9.9-20261230
+      tag: server_0.9.9-20261231
 
     # Segredo da manager-api consumido do AWS SSM Parameter Store via External
     # Secrets Operator. O ExternalSecret materializa o Secret
@@ -87,7 +89,7 @@ xiaozhi-server:
     # ultima release v0.9.9-20261230.
     image:
       repository: ghcr.io/catdevsecops/xiaozhi-esp32-server
-      tag: web_0.9.9-20261230
+      tag: web_0.9.9-20261231
 
     # Seed do Liquibase (aplicado apenas no PRIMEIRO deploy): idioma portugues.
     # Injeta SEED_LANG=pt como contexto do Liquibase no manager-api.
